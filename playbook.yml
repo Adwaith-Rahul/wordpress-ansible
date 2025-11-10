@@ -1,0 +1,13 @@
+- name: Deploy WordPress stack
+  hosts: web
+  become: yes
+
+  roles:
+    - nginx
+    - php
+    - mariadb
+    - wordpress
+    - phpmyadmin
+    - sftp_user
+    - ssl
+  

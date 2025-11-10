@@ -1,0 +1,54 @@
+- name: Download WordPress
+  get_url:
+    url: https://wordpress.org/latest.tar.gz
+    dest: /tmp/latest.tar.gz
+
+- name: Ensure WordPress project directory exists
+  file:
+    path: /home/ec2-user/wordpress_project
+    state: directory
+    owner: ec2-user
+    group: ec2-user
+    mode: '0755'
+
+- name: Extract WordPress
+  unarchive:
+    src: /tmp/latest.tar.gz
+    dest: "{{ wordpress_base }}"
+    remote_src: yes
+
+- name: Move WordPress files to public
+  command: mv /home/ec2-user/wordpress_project/* /home/ec2-user/wordpress_project/public/
+  args:
+    removes: /home/ec2-user/wordpress_project/index.php
+
+- name: Ensure public directory exists
+  file:
+    path: "{{ wordpress_root }}"
+    state: directory
+    owner: ec2-user
+    group: ec2-user
+    mode: '0755'
+
+- name: Configure wp-config.php
+  template:
+    src: wp-config.php.j2
+    dest: "{{ wordpress_root }}/wp-config.php"
+
+- name: Create DB
+  community.mysql.mysql_db:
+    name: "{{ wp_db_name }}"
+    state: present
+    login_user: root
+    login_password: "{{ mariadb_root_password }}"
+
+- name: Create DB user
+  community.mysql.mysql_user:
+    name: "{{ wp_db_user }}"
+    password: "{{ wp_db_password }}"
+    priv: "{{ wp_db_name }}.*:ALL"
+    host: "localhost"
+    state: present
+    login_user: root
+    login_password: "{{ mariadb_root_password }}"
+

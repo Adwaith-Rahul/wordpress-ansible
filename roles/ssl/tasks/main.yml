@@ -1,0 +1,16 @@
+- name: Install Certbot
+  pip:
+    name:
+      - certbot
+      - certbot-nginx
+    executable: pip3
+
+- name: Generate SSL cert
+  command: >
+    certbot --nginx --non-interactive --agree-tos
+    -m {{ ssl_email }}
+    -d {{ domain_name }} -d www.{{ domain_name }}
+  args:
+    creates: /etc/letsencrypt/live/{{ domain_name }}/fullchain.pem
+  notify: Reload Nginx
+

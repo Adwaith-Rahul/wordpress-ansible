@@ -1,0 +1,19 @@
+- name: Create SFTP user
+  user:
+    name: wpuser
+    shell: /sbin/nologin
+    password: "{{ sftp_user_password }}"
+    create_home: yes
+
+- name: Configure SFTP restrictions
+  blockinfile:
+    path: /etc/ssh/sshd_config
+    marker: "# {mark} ANSIBLE MANAGED BLOCK FOR SFTP"
+    block: |
+      Match User wpuser
+        ChrootDirectory /home/wpuser
+        ForceCommand internal-sftp
+        AllowTCPForwarding no
+        X11Forwarding no
+  notify: Restart SSH
+  

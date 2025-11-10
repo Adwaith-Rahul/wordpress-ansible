@@ -1,0 +1,25 @@
+- name: Install PHP and extensions
+  yum:
+    name:
+      - php
+      - php-fpm
+      - php-mysqlnd
+      - php-json
+      - php-gd
+      - php-xml
+      - php-mbstring
+      - php-cli
+    state: present
+
+- name: Configure php-fpm
+  template:
+    src: www.conf.j2
+    dest: /etc/php-fpm.d/www.conf
+  notify: Restart php-fpm
+
+- name: Start php-fpm
+  service:
+    name: php-fpm
+    state: started
+    enabled: true
+
